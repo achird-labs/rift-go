@@ -35,6 +35,12 @@ type SpawnOptions struct {
 	// the conformance corpus, for instance, requires cwd to be the corpus root.
 	Dir string
 
+	// ScriptsDir is passed to the engine as --scripts-dir. From engine 0.23.0 an imposter created
+	// over the admin API reads files only under this directory: a lookup's CSV path (rift#1617)
+	// and a require() module (rift#1611). Without it the engine refuses such an imposter with a
+	// 400. A relative path resolves against Dir. Empty passes no flag.
+	ScriptsDir string
+
 	// Env replaces the child's environment when non-nil; otherwise it inherits.
 	Env []string
 
@@ -107,6 +113,9 @@ func Spawn(ctx context.Context, opts SpawnOptions) (*Remote, error) {
 	args := []string{"--port", strconv.Itoa(int(port))}
 	if opts.APIKey != "" {
 		args = append(args, "--api-key", opts.APIKey)
+	}
+	if opts.ScriptsDir != "" {
+		args = append(args, "--scripts-dir", opts.ScriptsDir)
 	}
 	args = append(args, opts.Args...)
 

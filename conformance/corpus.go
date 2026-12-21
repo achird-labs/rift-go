@@ -122,6 +122,11 @@ func locate(explicit string) (string, error) {
 		EnvCorpusDir, strings.Join(tried, "\n    "))
 }
 
+// DataRoot is the directory the corpus's relative file references ("data/…", "fixtures/…")
+// resolve against, and the one ReadFixture absolutises them under. Pass it as an engine's
+// --scripts-dir: from engine 0.23.0 an admin-API imposter reads those files only under it.
+func (c *Corpus) DataRoot() string { return filepath.Join(c.Root, "corpus") }
+
 // ReadFixture loads one fixture's raw JSON, with relative data paths absolutised.
 //
 // Fixture paths like "data/products.csv" are relative to corpus/, and the replay contract says
@@ -139,8 +144,7 @@ func (c *Corpus) ReadFixture(f Fixture) ([]byte, error) {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		return nil, fmt.Errorf("parse fixture %s: %w", f.File, err)
 	}
-	corpusDir := filepath.Join(c.Root, "corpus")
-	doc = absolutise(doc, corpusDir)
+	doc = absolutise(doc, c.DataRoot())
 
 	out, err := json.Marshal(doc)
 	if err != nil {
