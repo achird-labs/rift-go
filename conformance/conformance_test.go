@@ -77,7 +77,7 @@ func TestDSLExpressibility(t *testing.T) {
 func TestServeAndReplay(t *testing.T) {
 	corpus := loadCorpus(t)
 
-	for _, lane := range lanes(t) {
+	for _, lane := range lanes(t, corpus) {
 		t.Run(lane.name, func(t *testing.T) {
 			client, caps, ok := lane.open(t)
 			if !ok {
@@ -133,7 +133,7 @@ type lane struct {
 	open func(t *testing.T) (rift.Client, conformance.Capabilities, bool)
 }
 
-func lanes(t *testing.T) []lane {
+func lanes(t *testing.T, corpus *conformance.Corpus) []lane {
 	t.Helper()
 	return []lane{
 		{
@@ -165,8 +165,12 @@ func lanes(t *testing.T) []lane {
 				ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 				defer cancel()
 
+				// ReadFixture absolutises the corpus's data/ and fixtures/ paths under
+				// corpus/. From engine 0.23.0 an admin-API imposter reads a lookup CSV only
+				// under --scripts-dir (rift#1617), so fixture 03 needs corpus/ as the root.
 				engine, err := rift.Spawn(ctx, rift.SpawnOptions{
-					Args: []string{"--allowInjection", "--loglevel", "error"},
+					ScriptsDir: corpus.DataRoot(),
+					Args:       []string{"--allowInjection", "--loglevel", "error"},
 				})
 				if err != nil {
 					t.Skipf("no rift binary for the remote lane: %v", err)

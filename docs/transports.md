@@ -101,6 +101,20 @@ build needs no extra setup.
 `SpawnOptions.Dir` sets the child's working directory. This matters for configs with relative data
 paths — the conformance corpus, for instance, resolves `data/…` relative to the corpus root.
 
+`SpawnOptions.ScriptsDir` is passed as `--scripts-dir`. From engine 0.23.0 an imposter created over
+the admin API reads files only under that directory: a `lookup`'s CSV `path`
+([rift#1617](https://github.com/achird-labs/rift/issues/1617)) and a `require()` module
+([rift#1611](https://github.com/achird-labs/rift/issues/1611)). Without it the engine refuses such an
+imposter with a `400`. Write the path relative to the directory, or absolute inside it; a relative
+`ScriptsDir` resolves against `Dir`.
+
+```go
+eng, err := rift.Spawn(ctx, rift.SpawnOptions{ScriptsDir: "testdata"})
+```
+
+Configs loaded with `--configfile` are not confined. An embedded admin plane (`riftembed.ServeOptions`)
+cannot set a scripts directory yet ([#57](https://github.com/achird-labs/rift-go/issues/57)).
+
 ## Choosing
 
 - **Writing unit tests?** Embedded. It is the fastest and needs no ports.
